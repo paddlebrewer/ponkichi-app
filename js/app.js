@@ -659,6 +659,28 @@
         },
       },
       {
+        // 2026-11-27 btread：BT受入量は移送時のサイトチューブの読みを採用する（帳簿の哲学§3-3）。必須。
+        key: 'btRead', title: 'ブライトタンクの目盛り（サイトチューブ）の読みは？（L）', hint: '移送した直後の読みをそのまま入力。これがBT受入量として帳簿に入ります',
+        render: function (body, ctx) {
+          const input = document.createElement('input');
+          input.type = 'number'; input.inputMode = 'decimal'; input.min = '0';
+          input.id = 'input-bt-read'; input.className = 'text-input text-input--number'; input.placeholder = '例：370';
+          if (ctx.answers.btRead != null) input.value = ctx.answers.btRead;
+          body.appendChild(input);
+          const note = document.createElement('p'); note.className = 'unit-note'; note.textContent = '単位：L（リットル）。読めなかった場合は記録を後にして、先に目盛りを確認してください';
+          body.appendChild(note);
+          setTimeout(function () { input.focus(); }, 50);
+        },
+        collect: function () { return $('input-bt-read').value; },
+        validate: function (v, ctx) {
+          if (v === '' || v == null) return { ok: false, error: '目盛りの読み（L）を入力してください' };
+          const n = Number(v);
+          if (!isFinite(n) || n <= 0) return { ok: false, error: '0より大きい数値を入力してください' };
+          ctx.answers.btRead = n;
+          return { ok: true };
+        },
+      },
+      {
         key: 'hosoku', title: '補足があれば（任意）', hint: '無ければ空欄のまま「次へ」',
         render: function (body, ctx) {
           const input = document.createElement('input');
@@ -734,13 +756,14 @@
         ['バッチ', a.batchNo],
         ['移送先', a.transferTo],
         ['移送で失った量', a.gensuiL + ' L'],
+        ['サイトチューブの読み（＝BT受入量）', a.btRead + ' L'],
         ['補足', a.hosoku || '（なし）'],
         ['移送日', a.kirokubi],
         ['記録者', a.kirokusha],
       ];
     },
     confirmNote: function () {
-      return 'ℹ 移送後のブライトタンク受入量は、Ponkichiが「仕込み液量−これまでの欠減」で自動計算します。';
+      return 'ℹ ブライトタンク受入量には、入力した目盛りの読みがそのまま入ります（FVの量からの自動計算ではありません）。パッケージ欠減・FV投入量は缶詰後に、この読みと移出量から確定します。';
     },
     submit: function (a) { return App.Send.enqueueBT(a); },
   });

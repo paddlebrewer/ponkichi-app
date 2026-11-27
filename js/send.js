@@ -383,7 +383,7 @@ App.Send = (function () {
   // ============================================================
   // P2：BT移送（event_type=発酵管理 / processHakkoKanri）
   //   ⚠ 欠減・測定とは逆に、理由に「ブライトタンク移送」を必ず含める。
-  //     main.gs はこの語でBT受入量（仕込み液量−累積欠減）を自動計算し仕込み帳簿を更新する。
+  //     GASはこの語でBT受入量を仕込み帳簿へ書く。2026-11-27〜：値は『サイトチューブの読み(L)』（無ければ旧式の暫定値＝仕込み液量−累積欠減）。
   //   ※「アルコール分析」の語はFG/度数の自動更新を誤発火させるため補足に混ぜない。
   // ============================================================
   function buildBTFields(answers) {
@@ -393,12 +393,13 @@ App.Send = (function () {
     fields['記録者'] = answers.kirokusha;
     fields['移送先タンク番号'] = answers.transferTo;
     fields['その他の欠減量(L)'] = String(answers.gensuiL);
+    fields['サイトチューブの読み(L)'] = String(answers.btRead); // 2026-11-27 btread：GASがBT受入量として採用する（旧：FV−累積欠減の暫定値）
     fields['その他の欠減理由'] = 'ブライトタンク移送' + (answers.hosoku ? '（' + answers.hosoku + '）' : '');
     return fields;
   }
 
   function buildBTSummary(answers) {
-    return answers.batchNo + ' BT移送→' + answers.transferTo + '（欠減' + (answers.gensuiL || 0) + 'L・' + answers.kirokubi + '）';
+    return answers.batchNo + ' BT移送→' + answers.transferTo + '（欠減' + (answers.gensuiL || 0) + 'L・読み' + answers.btRead + 'L・' + answers.kirokubi + '）';
   }
 
   function enqueueBT(answers) {
