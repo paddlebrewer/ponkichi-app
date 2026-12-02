@@ -1,19 +1,30 @@
 /* ============================================================
-   style.css — Ponkichi入力アプリ（入荷）
+   style.css — Ponkichi入力アプリ
    方針：iPadで醸造所スタッフ全員が使う。1画面1問・大きな文字・大きなボタン。
+
+   デザイン＝案A「蔵」（2026-12-02 新居さん選択）
+     ・白と墨黒だけ。面の塗りは「選んだもの」にしか使わない
+     ・角はほぼ直角（2px）。絵文字をやめ、線のアイコンに統一
+     ・見出しは字間を広く取り、太らせない
+     ・例外：危険・要確認だけは赤を残す（装飾ではなく安全装置のため）
+   ⚠ 変えたのは見た目だけ。質問の順番・送信の仕組みには一切触れていない。
    ============================================================ */
 
 :root {
   --color-bg: #ffffff;          /* 白ベース（新居さん指示 2026-07-08） */
-  --color-surface: #f5f6f7;     /* ごく薄いグレー（押下時・補助面） */
-  --color-primary: #e6961e;
-  --color-primary-dark: #c97c0d;
-  --color-text: #1f2328;
-  --color-text-sub: #6b7280;    /* 補助テキスト（ヒント・単位・ラベル） */
-  --color-border: #d5d9de;
-  --color-danger: #b3261e;
+  --color-surface: #f6f7f8;     /* ごく薄いグレー（押下時・補助面） */
+  /* 墨黒。旧オレンジ(#e6961e)の置き換えだが、変数名は据え置き＝参照側を壊さない */
+  --color-primary: #15181c;
+  --color-primary-dark: #000000;
+  --color-text: #15181c;
+  --color-text-sub: #70767e;    /* 補助テキスト（ヒント・単位・ラベル） */
+  --color-border: #d8dce1;      /* 面の輪郭。細く薄く */
+  --color-border-strong: #15181c; /* 選択・強調の輪郭 */
+  --color-danger: #a3261d;
   --color-white: #ffffff;
-  --radius: 14px;
+  --radius: 2px;
+  --track: .04em;               /* 本文の字間 */
+  --track-wide: .18em;          /* 見出し・ボタンの字間 */
 }
 
 * { box-sizing: border-box; }
@@ -30,11 +41,13 @@ html, body {
   color: var(--color-text);
   font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
   font-size: 20px;
+  letter-spacing: var(--track);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
 
+/* ── ヘッダー：塗りをやめ、白地＋1本の罫線だけにする ── */
 #app-header {
   position: sticky;
   top: 0;
@@ -42,63 +55,73 @@ html, body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 16px;
-  background: var(--color-primary);
-  color: var(--color-white);
+  padding: 15px 16px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
 }
 
 #app-header h1 {
   flex: 1;
   margin: 0;
-  font-size: 1.15em;
+  font-size: 0.95em;
+  font-weight: 500;
+  letter-spacing: var(--track-wide);
   text-align: center;
 }
 
 .icon-btn {
   background: none;
   border: none;
-  color: var(--color-white);
-  font-size: 1em;
+  color: var(--color-text);
+  font-size: 0.85em;
+  letter-spacing: var(--track);
   padding: 8px 10px;
   cursor: pointer;
 }
 
+/* 未送信件数。赤い丸ではなく、墨黒の小さな角板 */
 .badge {
-  background: var(--color-danger);
+  background: var(--color-primary);
   color: var(--color-white);
-  border-radius: 999px;
+  border-radius: var(--radius);
   min-width: 28px;
-  height: 28px;
+  height: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85em;
+  font-size: 0.75em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
   padding: 0 8px;
 }
 
 #app-main {
   max-width: 720px;
   margin: 0 auto;
-  padding: 24px 20px 60px;
+  padding: 26px 20px 60px;
 }
 
 .screen[hidden] { display: none; }
 
 .lead {
-  font-size: 1.3em;
-  font-weight: bold;
+  font-size: 1.05em;
+  font-weight: 500;
+  letter-spacing: var(--track-wide);
   text-align: center;
+  color: var(--color-text-sub);
   margin-bottom: 20px;
 }
 
 /* ── ホーム画面：メニュー ── */
-/* ホームの4ボタン：画面の高さを使い切って大きく見せる。
-   醸造所では濡れた手・手袋で押すため、当たり判定を最優先する（2026-09-14 iPad実寸で調整） */
+/* ホームの5ボタン：画面の高さを使い切って大きく見せる。
+   醸造所では濡れた手・手袋で押すため、当たり判定を最優先する（2026-09-14 iPad実寸で調整）。
+   ⚠ 見た目を細くしても、押せる面積はここで確保し続けること。 */
 .menu-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-auto-rows: 1fr;
-  gap: 16px;
+  gap: 12px;
   /* 上2行（4ボタン）が残りの高さを分け合い、3行目の出荷は中身なりの高さにする。
      grid-auto-rows:1fr のままだと出荷の追加で4ボタンが1/3に縮む（2026-10-19） */
   grid-template-rows: 1fr 1fr auto;
@@ -111,36 +134,42 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   padding: 28px 12px;
-  font-size: 1.3em;
+  font-size: 1.1em;
+  font-weight: 500;
+  letter-spacing: .1em;
   border-radius: var(--radius);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border);
   background: var(--color-white);
   color: var(--color-text);
   line-height: 1.5;
 }
 
 .menu-btn--active {
-  border-color: var(--color-primary);
+  border-color: var(--color-border);
   background: var(--color-white);
-  font-weight: bold;
 }
+
+/* 押している間だけ黒ベタに反転する＝押したことが確実に分かる */
+.menu-btn:active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+.menu-btn:active .menu-ico svg { stroke: var(--color-white); }
 
 /* 出荷ボタン：2列を横断して1行まるごと使う（2026-10-19 出荷画面追加）。
    高さは他の4つの半分程度に抑え、2×2の当たり判定を削らない。 */
 .menu-btn--wide {
   grid-column: 1 / -1;
   flex-direction: row;
-  gap: 12px;
-  padding: 18px 12px;
-}
-.menu-btn--wide .menu-ico {
-  margin-bottom: 0;
-  font-size: 1.6em;
+  gap: 14px;
+  padding: 20px 12px;
 }
 
 .menu-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
 .menu-btn small {
@@ -148,12 +177,23 @@ html, body {
   font-weight: normal;
 }
 
-/* ボタン内の絵文字を大きく＝一瞬で見分けられるように */
+/* 線のアイコン（絵文字から置き換え・2026-12-02） */
 .menu-ico {
-  font-size: 2.1em;
-  line-height: 1.1;
-  margin-bottom: 8px;
+  display: block;
+  line-height: 0;
 }
+.menu-ico svg {
+  display: block;
+  width: 38px;
+  height: 38px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-btn--wide .menu-ico svg { width: 30px; height: 30px; }
+
 .menu-label {
   line-height: 1.3;
 }
@@ -161,18 +201,22 @@ html, body {
 .home-footer {
   display: flex;
   justify-content: space-between;
-  margin-top: 28px;
+  margin-top: 26px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 8px;
 }
 
 .status-line {
   text-align: center;
-  margin-top: 20px;
+  margin-top: 18px;
+  font-size: 0.8em;
   color: var(--color-text-sub);
 }
 
 /* ── ボタン共通 ── */
 button {
   font-family: inherit;
+  letter-spacing: inherit;
   cursor: pointer;
 }
 
@@ -181,18 +225,19 @@ button {
   width: 100%;
   padding: 18px;
   margin-top: 18px;
-  font-size: 1.15em;
-  font-weight: bold;
+  font-size: 1.05em;
+  font-weight: 500;
+  letter-spacing: var(--track-wide);
   color: var(--color-white);
   background: var(--color-primary);
-  border: none;
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius);
 }
 .primary-btn:active { background: var(--color-primary-dark); }
 
 .primary-btn--big {
   padding: 24px;
-  font-size: 1.3em;
+  font-size: 1.2em;
 }
 
 .secondary-btn {
@@ -200,98 +245,143 @@ button {
   width: 100%;
   padding: 16px;
   margin-top: 12px;
-  font-size: 1em;
+  font-size: 0.95em;
+  letter-spacing: .08em;
   color: var(--color-text);
   background: var(--color-white);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
 }
+.secondary-btn:active { background: var(--color-surface); }
 
 .link-btn {
   background: none;
   border: none;
-  color: var(--color-primary-dark);
-  text-decoration: underline;
-  font-size: 0.95em;
-  padding: 8px;
+  color: var(--color-text-sub);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.72em;
+  letter-spacing: .08em;
+  padding: 6px 0;
+}
+
+/* 履歴・キューの行内にある「削除」。ホームのリンクと同じ細さだと読めないので少し強める */
+.list-item .link-btn {
+  color: var(--color-text);
+  border-bottom-color: var(--color-border-strong);
+  font-size: 0.85em;
+  padding: 6px 2px;
+  white-space: nowrap;
 }
 
 /* ── ウィザード ── */
 .step-indicator {
   text-align: center;
   color: var(--color-text-sub);
-  margin-bottom: 6px;
+  font-size: 0.7em;
+  letter-spacing: var(--track-wide);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
 }
 
 #screen-wizard h2, #screen-confirm h2, #screen-settings h2, #screen-history h2 {
   text-align: center;
-  font-size: 1.5em;
-  margin: 6px 0 4px;
+  font-size: 1.35em;
+  font-weight: 600;
+  letter-spacing: .06em;
+  margin: 6px 0 6px;
 }
 
 .hint {
   text-align: center;
   color: var(--color-text-sub);
-  margin-bottom: 18px;
-  font-size: 0.95em;
+  margin-bottom: 20px;
+  font-size: 0.8em;
+  line-height: 1.7;
 }
 
 /* textContent に入れた改行をそのまま表示する（設定画面のマスター状態＝原料／製品の2行） */
 .hint-multiline {
   white-space: pre-line;
+  text-align: left;
 }
 
 .choice-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 10px;
 }
 
 .choice-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   max-height: 55vh;
   overflow-y: auto;
 }
 
 .choice-btn {
   padding: 22px 14px;
-  font-size: 1.2em;
+  font-size: 1.05em;
+  letter-spacing: .06em;
   border-radius: var(--radius);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border);
   background: var(--color-white);
   color: var(--color-text);
 }
-.choice-btn:active { background: var(--color-surface); border-color: var(--color-primary); }
+/* 選んだら黒ベタに反転（案A「蔵」の選択表現） */
+.choice-btn:active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+.choice-btn:active .choice-sub { color: #aeb4bb; }
 
 .choice-btn--list {
   padding: 16px 14px;
-  font-size: 1.05em;
+  font-size: 0.95em;
   text-align: left;
 }
 
-/* 出荷：その出荷先で過去いちばん多く使われている区分／在庫の残り本数 */
+/* 出荷：その出荷先で過去いちばん多く使われている区分。
+   以前は行頭に「✓」を置いていたが、選択済みと紛らわしいので小さなラベルに変えた（2026-12-02） */
 .choice-btn--recommended {
-  border-color: var(--color-primary);
-  font-weight: bold;
+  border-color: var(--color-border-strong);
+}
+
+.choice-tag {
+  display: inline-block;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  font-size: 0.6em;
+  letter-spacing: .1em;
+  padding: 2px 6px;
+  margin-right: 10px;
+  vertical-align: 2px;
 }
 
 .choice-sub {
   color: var(--color-text-sub);
   font-weight: normal;
-  font-size: 0.8em;
+  font-size: 0.72em;
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
 }
 
 .text-input {
   display: block;
   width: 100%;
   padding: 16px;
-  font-size: 1.3em;
-  border: 2px solid var(--color-border);
+  font-size: 1.2em;
+  letter-spacing: var(--track);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   background: var(--color-white);
   color: var(--color-text);
+}
+.text-input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
 }
 
 .text-input--number {
@@ -302,36 +392,52 @@ button {
 .unit-note {
   text-align: right;
   color: var(--color-text-sub);
-  margin-top: 6px;
+  font-size: 0.75em;
+  letter-spacing: .06em;
+  margin-top: 8px;
 }
 
 .error-line {
   color: var(--color-danger);
   text-align: center;
-  font-weight: bold;
+  font-weight: 600;
+  font-size: 0.85em;
   margin-top: 14px;
 }
 
+/* 注意書き：面を塗らず、左の太い罫線で示す（案A）。
+   ⚠ 赤は残す。見落とすと帳簿・税務に響くため、装飾ではなく安全装置として扱う。 */
 .block-message {
-  background: var(--color-surface);
-  border: 2px solid var(--color-primary);
-  border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 14px;
+  background: var(--color-white);
+  border: none;
+  border-left: 3px solid var(--color-danger);
+  border-radius: 0;
+  padding: 2px 0 2px 14px;
+  margin-bottom: 18px;
+  font-size: 0.85em;
+  line-height: 1.8;
 }
 .block-message p { margin: 0 0 8px; }
+.block-message p:last-child { margin-bottom: 0; }
 
 .wizard-nav { margin-top: 10px; }
 
 /* ── 確認画面 ── */
+/* 案内（ℹ相当）＝墨黒の細い罫線。警告（⚠相当）＝赤。JSが --warn クラスを付ける */
 .confirm-note {
-  background: #fff8e1;
-  border: 1px solid #e0b84c;
-  border-radius: var(--radius);
-  padding: 12px 14px;
-  margin: 0 0 14px;
-  color: #7a5b00;
-  font-size: 0.95em;
+  background: var(--color-white);
+  border: none;
+  border-left: 3px solid var(--color-border-strong);
+  border-radius: 0;
+  padding: 2px 0 2px 14px;
+  margin: 0 0 18px;
+  color: var(--color-text-sub);
+  font-size: 0.8em;
+  line-height: 1.8;
+}
+.confirm-note--warn {
+  border-left-color: var(--color-danger);
+  color: var(--color-danger);
 }
 .confirm-note[hidden] { display: none !important; }
 
@@ -345,47 +451,92 @@ button {
 .confirm-list li {
   display: flex;
   justify-content: space-between;
-  padding: 14px 4px;
+  gap: 16px;
+  padding: 14px 2px;
   border-bottom: 1px solid var(--color-border);
+  font-size: 0.9em;
 }
 
 .confirm-label {
   color: var(--color-text-sub);
+  font-size: 0.85em;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  padding-top: 2px;
 }
 
 .confirm-value {
-  font-weight: bold;
+  font-weight: 600;
   text-align: right;
 }
 
 /* ── 結果画面 ── */
+/* 大きな絵文字をやめ、線のアイコンにした（2026-12-02） */
 .result-icon {
-  text-align: center;
-  font-size: 3.5em;
-  margin: 10px 0 0;
+  display: flex;
+  justify-content: center;
+  margin: 18px 0 14px;
+  line-height: 0;
 }
+.result-icon svg {
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.result-icon--bad svg { stroke: var(--color-danger); }
 
 #screen-result h2 {
   text-align: center;
-  font-size: 1.4em;
+  font-size: 1.2em;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+/* ── 状態ラベル（ホームの状況行・履歴のバッジ）── */
+/* 絵文字（📨📥⚠✅）の代わり。1語で状態が分かる小さな角板 */
+.pill {
+  display: inline-block;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  font-size: 0.7em;
+  letter-spacing: .1em;
+  padding: 2px 7px;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.pill--warn {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+.pill--done {
+  border-color: var(--color-border);
+  color: var(--color-text-sub);
 }
 
 /* ── 設定・履歴 ── */
 .field-label {
   display: block;
-  font-weight: bold;
-  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 0.85em;
+  letter-spacing: .08em;
+  margin-bottom: 8px;
 }
 
 textarea.text-input {
-  font-size: 1em;
-  font-family: monospace;
+  font-size: 0.8em;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: 0;
 }
 
 .list {
   list-style: none;
   margin: 0 0 16px;
   padding: 0;
+  border-top: 1px solid var(--color-border);
 }
 
 .list-item {
@@ -393,21 +544,23 @@ textarea.text-input {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding: 12px 6px;
+  padding: 14px 2px;
   border-bottom: 1px solid var(--color-border);
+  font-size: 0.85em;
+  line-height: 1.6;
 }
 
 hr {
   border: none;
   border-top: 1px solid var(--color-border);
-  margin: 28px 0;
+  margin: 30px 0;
 }
 
 /* ── モーダル ── */
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(21, 24, 28, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -418,29 +571,31 @@ hr {
 .modal-box {
   background: var(--color-white);
   border-radius: var(--radius);
-  padding: 24px;
+  padding: 26px 24px 24px;
   max-width: 420px;
   width: 88%;
 }
 
 .modal-box p {
-  font-size: 1.15em;
+  font-size: 0.95em;
+  line-height: 1.8;
   text-align: center;
-  margin: 0 0 18px;
+  white-space: pre-line;
+  margin: 0 0 20px;
 }
 
 .modal-actions {
   display: flex;
-  gap: 12px;
+  gap: 10px;
 }
 .modal-actions button { flex: 1; margin-top: 0; }
 
-/* ── プルダウン（仕入先・メーカー） ── */
+/* ── プルダウン（仕入先・メーカー・出荷先） ── */
 select.select-input {
   appearance: none;
   -webkit-appearance: none;
   background-color: var(--color-white);
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%236b7280' d='M4 6l4 4 4-4z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2315181c' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' d='M4 6.5 8 10.5 12 6.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 16px center;
   background-size: 20px;

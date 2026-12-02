@@ -274,7 +274,7 @@
           if (names.length === 0) {
             const warn = document.createElement('div');
             warn.className = 'block-message';
-            warn.innerHTML = '<p>⚠「' + kubun + '」に登録されている原料がマスターにありません。</p>' +
+            warn.innerHTML = '<p>「' + kubun + '」に登録されている原料がマスターにありません。</p>' +
               '<p>先にマスター登録が必要です。設定画面で「マスターを再取得する」を試すか、' +
               'Ponkichi側の原料マスターに登録してから再度お試しください。</p>';
             body.appendChild(warn);
@@ -699,7 +699,7 @@
             const hits = App.Send.checkBikoForbidden(v);
             if (hits.length > 0) {
               const ok = await confirmModal(
-                '⚠ この補足には次の内容が含まれているようです：\n「' + hits.join('」「') + '」\n\n' +
+                'この補足には次の内容が含まれているようです：\n「' + hits.join('」「') + '」\n\n' +
                 '推定・届出要否・訂正の経緯などは書かず、事実だけを記録してください。\n' +
                 'このまま進めますか？'
               );
@@ -956,7 +956,7 @@
             const hits = App.Send.checkBikoForbidden(v);
             if (hits.length > 0) {
               const ok = await confirmModal(
-                '⚠ この備考には次の内容が含まれているようです：\n「' + hits.join('」「') + '」\n\n' +
+                'この備考には次の内容が含まれているようです：\n「' + hits.join('」「') + '」\n\n' +
                 '推定・届出要否・訂正の経緯などは備考欄に書かず、事実だけを記録してください。\n' +
                 'このまま進めますか？'
               );
@@ -1044,10 +1044,10 @@
       const warn = document.createElement('div');
       warn.className = 'block-message';
       warn.innerHTML = stock.fetchedAt
-        ? '<p>⚠ 出荷できる在庫がある製品が見つかりません。</p>' +
+        ? '<p>出荷できる在庫がある製品が見つかりません。</p>' +
           '<p>詰口（製品化）の記録がまだなら、先に詰口を記録してください。' +
           '在庫は製品受払簿の「受入(製造)−払出(出荷)」で判定しています。</p>'
-        : '<p>⚠ 在庫データをまだ取得していません。</p>' +
+        : '<p>在庫データをまだ取得していません。</p>' +
           '<p>オンラインのときに「最新の在庫を取得」を押してください。' +
           '出荷は製品名・容器・バッチの組み合わせが正確でないと記帳できないため、手入力はできません。</p>';
       body.appendChild(warn);
@@ -1078,7 +1078,7 @@
 
     const btnRefresh = document.createElement('button');
     btnRefresh.type = 'button'; btnRefresh.className = 'secondary-btn';
-    btnRefresh.textContent = stockFetching ? '取得中…' : '🔄 最新の在庫を取得';
+    btnRefresh.textContent = stockFetching ? '取得中…' : '最新の在庫を取得';
     btnRefresh.disabled = stockFetching;
     btnRefresh.addEventListener('click', function () { doRefreshStock(body, ctx, true); });
     body.appendChild(btnRefresh);
@@ -1198,7 +1198,7 @@
           const recommended = (App.Masters.getActiveStock().kubunByPartner || {})[ctx.answers.shukkasaki] || '';
           const opts = App.MastersSeed.shukkaKubun;
           if (recommended) {
-            wizardHint.textContent = '「' + ctx.answers.shukkasaki + '」は、これまで下の✓の区分で出荷されています';
+            wizardHint.textContent = '「' + ctx.answers.shukkasaki + '」は、これまで「よく使う」の区分で出荷されています';
           }
           const wrap = document.createElement('div'); wrap.className = 'choice-list';
           const ordered = recommended
@@ -1208,7 +1208,8 @@
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'choice-btn choice-btn--list' + (o === recommended ? ' choice-btn--recommended' : '');
-            b.textContent = (o === recommended ? '✓ ' : '') + o;
+            // 「✓」は選択済みと紛らわしいので小さな角板ラベルにした（2026-12-02 案A）
+            b.innerHTML = (o === recommended ? '<span class="choice-tag">よく使う</span>' : '') + escapeHtml(o);
             b.addEventListener('click', function () { ctx.answers.shukkaKubun = o; ctx.goNext(); });
             wrap.appendChild(b);
           });
@@ -1230,7 +1231,7 @@
             const hits = App.Send.checkBikoForbidden(v);
             if (hits.length > 0) {
               const ok = await confirmModal(
-                '⚠ この備考には次の内容が含まれているようです：\n「' + hits.join('」「') + '」\n\n' +
+                'この備考には次の内容が含まれているようです：\n「' + hits.join('」「') + '」\n\n' +
                 '推定・届出要否・訂正の経緯などは備考欄に書かず、事実だけを記録してください。\n' +
                 'このまま進めますか？'
               );
@@ -1300,8 +1301,15 @@
     const a = w.getAnswers();
     const noteEl = ensureConfirmNoteEl();
     const note = w.confirmNote ? w.confirmNote(a) : null;
-    if (note) { noteEl.textContent = note; noteEl.hidden = false; }
-    else { noteEl.hidden = true; }
+    if (note) {
+      // 各ウィザードのconfirmNoteは、先頭の1文字で種類を示す内部マーカーを付けている
+      //   「⚠」＝警告（赤の縦線）／「ℹ」＝案内（墨黒の縦線）。
+      // マーカー自体は画面には出さず、見た目はCSSの縦線で表す（2026-12-02 案A）。
+      const warn = note.charAt(0) === '⚠';
+      noteEl.className = 'confirm-note' + (warn ? ' confirm-note--warn' : '');
+      noteEl.textContent = note.replace(/^[⚠ℹ]\s*/, '');
+      noteEl.hidden = false;
+    } else { noteEl.hidden = true; }
 
     const list = $('confirm-list');
     list.innerHTML = '';
@@ -1326,7 +1334,7 @@
     }
     updateQueueBadge();
     showScreen('result');
-    $('result-icon').textContent = '⏳';
+    setResultIcon('ic-sending', false);
     $('result-title').textContent = '送信中…';
     $('result-message').textContent = '';
 
@@ -1335,18 +1343,27 @@
     // 要件§6-2：着地確認は「アプリ記帳ログ」の読み戻し結果で判定する（fetchの成否では判定しない）
     const q = App.Storage.getQueue().filter(function (x) { return x.uuid === item.uuid; })[0];
     if (!q) {
-      showResult(true, '✅ 送信し、台帳に入ったことを確認しました', item.summary);
+      showResult(true, '送信し、台帳に入ったことを確認しました', item.summary);
     } else if (q.held) {
-      showResult(false, '⚠ 確認できませんでした', '再送はしていません。Claudeに相談してください（' + item.summary + '）');
+      showResult(false, '確認できませんでした', '再送はしていません。Claudeに相談してください（' + item.summary + '）');
     } else if (res && res.offline) {
-      showResult(null, '📥 オフラインのため保存しました', item.summary + '（オンライン復帰時に自動で送信します）');
+      showResult(null, 'オフラインのため保存しました', item.summary + '（オンライン復帰時に自動で送信します）');
     } else {
-      showResult(null, '📨 送信しました', item.summary + '（台帳への反映は次回オンライン時に確認します）');
+      showResult(null, '送信しました', item.summary + '（台帳への反映は次回オンライン時に確認します）');
     }
   });
 
+  // 結果画面のアイコン。絵文字（✅❌📥⏳）から線画に置き換えた（2026-12-02 案A）
+  function setResultIcon(symbolId, isBad) {
+    const el = $('result-icon');
+    el.className = 'result-icon' + (isBad ? ' result-icon--bad' : '');
+    el.innerHTML = '<svg><use href="#' + symbolId + '"/></svg>';
+  }
+
   function showResult(success, title, message) {
-    $('result-icon').textContent = success === true ? '✅' : (success === false ? '❌' : '📥');
+    if (success === true) setResultIcon('ic-ok', false);
+    else if (success === false) setResultIcon('ic-ng', true);
+    else setResultIcon('ic-saved', false);
     $('result-title').textContent = title;
     $('result-message').textContent = message || '';
   }
@@ -1361,14 +1378,19 @@
   function renderHome() {
     const url = App.Storage.getBridgeUrl();
     const st = App.Send.queueStats ? App.Send.queueStats() : null;
-    let msg = url ? '送信先：設定済み' : '⚠ 送信先URLが未設定です（設定画面で入力してください）';
+    // 絵文字（⚠📨）をやめ、小さな角板ラベルで状態を示す（2026-12-02 案A）。
+    // ⚠ ここに入るのは固定文と件数だけ。利用者の入力は混ぜないこと（innerHTMLのため）。
+    let msg = url
+      ? '送信先：設定済み'
+      : '<span class="pill pill--warn">未設定</span>送信先URLが未設定です（設定画面で入力してください）';
     if (st && st.held > 0) {
       // 要件§6-2：確認できなかった記録は自動再送せず、人間に判断を仰ぐ
-      msg = '⚠ 要確認 ' + st.held + '件（台帳に入ったか確認できていません。再送はしていません）';
+      msg = '<span class="pill pill--warn">要確認</span>' + st.held +
+        '件（台帳に入ったか確認できていません。再送はしていません）';
     } else if (st && st.sent > 0) {
-      msg = '📨 反映待ち ' + st.sent + '件（次回オンライン時に確認します）／' + msg;
+      msg = '<span class="pill">反映待ち</span>' + st.sent + '件（次回オンライン時に確認します）／' + msg;
     }
-    $('bridge-status').textContent = msg;
+    $('bridge-status').innerHTML = msg;
     updateQueueBadge();
   }
 
@@ -1448,9 +1470,10 @@
       const li = document.createElement('li');
       li.className = 'list-item';
       const err = item.lastError ? '<br><small class="error-line">' + escapeHtml(item.lastError) + '</small>' : '';
-      const badge = item.held ? '⚠ 要確認（再送していません）'
-        : (item.status === 'sent' ? '📨 反映待ち' : '📥 未送信');
-      li.innerHTML = '<div><b>' + badge + '</b><br>' + escapeHtml(item.summary) +
+      const badge = item.held
+        ? '<span class="pill pill--warn">要確認</span><small>再送していません</small>'
+        : (item.status === 'sent' ? '<span class="pill">反映待ち</span>' : '<span class="pill">未送信</span>');
+      li.innerHTML = '<div>' + badge + '<br>' + escapeHtml(item.summary) +
         '<br><small>試行回数：' + (item.attempts || 0) + '</small>' + err + '</div>';
       const delBtn = document.createElement('button');
       delBtn.type = 'button'; delBtn.className = 'link-btn'; delBtn.textContent = '削除';
@@ -1469,7 +1492,8 @@
       const li = document.createElement('li');
       li.className = 'list-item';
       const when = h.sentAt ? new Date(h.sentAt).toLocaleString('ja-JP') : '';
-      li.innerHTML = '<div>✅ ' + escapeHtml(h.summary) + '<br><small>' + when + '</small></div>';
+      li.innerHTML = '<div><span class="pill pill--done">完了</span>' + escapeHtml(h.summary) +
+        '<br><small>' + when + '</small></div>';
       historyList.appendChild(li);
     });
   }
